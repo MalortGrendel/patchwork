@@ -1,0 +1,62 @@
+# Patchwork
+
+## About me
+
+- I have **no programming experience**. This is my first project.
+- I love nature, and that's why I'm building this.
+- When working with me:
+  - Explain things in plain language and define any jargon the first time it comes up.
+  - Take small steps and say what each step does and why.
+  - Prefer simple, beginner-friendly tools over clever or advanced ones.
+  - Before running anything that's hard to undo (deleting files, force-pushing, publishing), tell me what it does and ask first.
+
+## Goal
+
+Build my first thing: a working version of Patchwork, starting with the simplest version that's actually useful. Learning how it works matters as much as finishing it.
+
+## What Patchwork is
+
+**Open-sourcing habitat continuity for nature's prettiest bugs.**
+
+Patchwork is a community map of native host plants for endangered butterflies. People pin plants they've planted or found growing wild. Together, those patches stitch fragmented habitat back into a connected path butterflies can travel.
+
+- Tagline: *"Grow habitat, one yard at a time."*
+- First focus: **wild lupine** (*Lupinus perennis*), the only host plant of the endangered **Karner blue** butterfly. Each patch is a stepping stone for it.
+- It's open source.
+
+## Mockups
+
+The mockups are in [`docs/mockups/`](docs/mockups/).
+
+### `name-concepts.png`: welcome screen name options
+
+Three concepts were explored: **Patchwork** (chosen), Habitat Hop, and flutterpath. Each has a **Get started** button and an **Explore the map first** link.
+
+The Patchwork welcome screen:
+- Cream background with a 3×3 grid of green "patches" and a purple butterfly in the center.
+- Title "Patchwork" and the tagline "Grow habitat, one yard at a time."
+- Body text: pin the native plants you grow; together, every patch stitches endangered butterfly habitat back together.
+
+### `core-screens.png`: the three core screens
+
+1. **Map ("Lupine Map")**
+   - A map with a place search box.
+   - Filter chips: **All**, **Planted** (purple pins), **Found wild** (orange pins).
+   - A button that centers the map on your current location.
+   - A bottom sheet that says "[N] lupine patches in view. Every patch is a stepping stone for the Karner blue," with an **Add a lupine patch** button.
+2. **Add a patch**
+   - Take a photo, or choose one from your library.
+   - Location defaults to where you are now; you can drag the pin to adjust it.
+   - "What is it?": choose **I planted this** or **Found wild**.
+   - An ID helper: wild lupine has 7–11 leaflets and stands 1–2 ft tall. Bigleaf garden lupine has more leaflets, grows taller, and won't feed Karner blue caterpillars.
+   - Note: the public map shows an approximate location, not your exact address.
+   - **Save to map** button.
+3. **Pin details**
+   - The patch photo, a Planted/Found wild tag, the title (e.g. "Wild lupine patch"), and "Added by [Name] · [Date]."
+   - Approximate location, shown as a circle rather than an exact point to protect the owner's privacy.
+   - **Share** and **Report** buttons.
+
+## Important principles
+
+- **Privacy first:** never show a contributor's exact location publicly, only an approximate area.
+- **Accuracy matters:** help people tell real wild lupine from look-alikes, because the wrong plant doesn't help the butterfly.
