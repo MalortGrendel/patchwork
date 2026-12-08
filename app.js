@@ -1,8 +1,8 @@
 // app.js — what the app DOES: draws the map, switches screens,
 // and handles taps on buttons.
 //
-// No database yet: patches you add live only in this browser tab's memory,
-// so they disappear when you refresh the page. That's the next step.
+// Patches people add are sent to the server (server.js), which saves them
+// in the database (database.js), so they're still there after a refresh.
 
 const HAMPSHIRE_IL = [42.0978, -88.5306];
 const PIN_COLORS = { planted: "#4B3FA6", wild: "#B5651D" };
@@ -12,8 +12,9 @@ const TYPE_LABELS = { planted: "Planted", wild: "Found wild" };
 const TILE_URL = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
 const TILE_CREDIT = "&copy; OpenStreetMap contributors";
 
-// All the patches the app knows about. Starts with the test data,
-// and each sample gets a placeholder picture.
+// All the patches the app knows about. Starts with the test data
+// (data.js), and each sample gets a placeholder picture. Saved patches
+// from the database are added once they arrive (see START THE APP).
 const patches = SAMPLE_PATCHES.map((p) => ({ ...p, photo: placeholderPhoto(p.type) }));
 
 let currentFilter = "all"; // "all", "planted" or "wild"
@@ -164,16 +165,37 @@ function placeAddPin(where, message) {
   $(id).addEventListener("change", (event) => {
     const file = event.target.files[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      draft.photo = reader.result; // the picture, stored as text the browser can display
-      $("photo-preview").src = draft.photo;
-      $("photo-preview").hidden = false;
-      $("photo-empty").hidden = true;
-    };
-    reader.readAsDataURL(file);
+    shrinkPhoto(file)
+      .then((smallPhoto) => {
+        draft.photo = smallPhoto; // the picture, stored as text the browser can display
+        $("photo-preview").src = draft.photo;
+        $("photo-preview").hidden = false;
+        $("photo-empty").hidden = true;
+      })
+      .catch(() => showToast("Couldn't open that photo. Try a JPEG or PNG picture."));
   });
 });
+
+// Make the photo smaller (at most 1200 pixels wide or tall) and re-save it
+// as a JPEG. This keeps uploads quick, and it also strips the hidden
+// details phones tuck inside photos, including the exact GPS spot.
+const MAX_PHOTO_SIZE = 1200;
+function shrinkPhoto(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, MAX_PHOTO_SIZE / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(img.src);
+      resolve(canvas.toDataURL("image/jpeg", 0.8));
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
 // Tapping the preview lets you pick a different photo.
 $("photo-preview").addEventListener("click", () => $("photo-library").click());
 
@@ -194,23 +216,37 @@ function updateSaveButton() {
 
 $("add-close").addEventListener("click", () => showScreen("map"));
 
-$("save-btn").addEventListener("click", () => {
+$("save-btn").addEventListener("click", async () => {
   const spot = addPin.getLatLng();
-  const patch = {
-    id: "p" + Date.now(),
-    // PRIVACY: we round the location so we never store someone's exact spot.
-    lat: roundForPrivacy(spot.lat),
-    lng: roundForPrivacy(spot.lng),
-    type: draft.type,
-    date: new Date().toISOString().slice(0, 10), // today, as year-month-day
-    addedBy: "You",
-    photo: draft.photo || placeholderPhoto(draft.type),
-    isSample: false,
-  };
-  patches.push(patch);
-  drawPins();
-  openDetails(patch.id);
-  showToast("Patch saved! (It'll disappear on refresh until we add a database.)");
+  $("save-btn").disabled = true;
+  $("save-btn").textContent = "Saving…";
+  try {
+    // Send the patch to the server, which saves it in the database.
+    const reply = await fetch("/api/patches", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        // PRIVACY: we round the location so we never send someone's exact spot.
+        // (The server rounds it again too, just to be safe.)
+        lat: roundForPrivacy(spot.lat),
+        lng: roundForPrivacy(spot.lng),
+        type: draft.type,
+        photo: draft.photo, // the shrunken JPEG, or null if there's no photo
+      }),
+    });
+    const saved = await reply.json();
+    if (!reply.ok) throw new Error(saved.error);
+
+    patches.push(withPhoto(saved));
+    drawPins();
+    openDetails(saved.id);
+    showToast("Patch saved to the map!");
+  } catch (error) {
+    showToast(error.message || "Couldn't save. Check your connection and try again.");
+  } finally {
+    $("save-btn").textContent = "Save to map";
+    updateSaveButton();
+  }
 });
 
 // Rounds to the nearest 0.002 degrees, about 200 meters (650 ft).
@@ -272,7 +308,7 @@ $("share-btn").addEventListener("click", async () => {
 });
 
 $("report-btn").addEventListener("click", () => {
-  showToast("Thanks! Reporting will start working once we add a database.");
+  showToast("Thanks! Reporting isn't set up yet, but it's coming.");
 });
 
 
@@ -310,9 +346,26 @@ function placeholderPhoto(type) {
 }
 
 
+// Patches without a photo get the drawn placeholder picture.
+function withPhoto(patch) {
+  return { ...patch, photo: patch.photo || placeholderPhoto(patch.type) };
+}
+
+
 // ================= START THE APP =================
+// Draw the test patches right away, then ask the server for saved ones.
 drawPins();
 
-// If the address already says "#patch=s3" (a shared link), open that patch.
-const sharedId = location.hash.match(/^#patch=(.+)$/);
-if (sharedId) openDetails(sharedId[1]);
+async function loadSavedPatches() {
+  try {
+    const saved = await (await fetch("/api/patches")).json();
+    saved.forEach((p) => patches.push(withPhoto(p)));
+    drawPins();
+  } catch {
+    showToast("Couldn't load saved patches. Showing test data only.");
+  }
+  // If the address already says "#patch=p3" (a shared link), open that patch.
+  const sharedId = location.hash.match(/^#patch=(.+)$/);
+  if (sharedId) openDetails(sharedId[1]);
+}
+loadSavedPatches();

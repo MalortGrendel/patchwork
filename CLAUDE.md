@@ -16,17 +16,20 @@ Build my first thing: a working version of Patchwork, starting with the simplest
 
 ## Current status (updated 2026-12-08)
 
-**Built: v1 web app**, a plain HTML/CSS/JavaScript app with no build tools, matching the three mockup screens.
-- Files: `index.html` (structure), `style.css` (looks), `app.js` (behavior), `data.js` (test data), `server.js` (tiny Node.js server).
+**Built: v1 web app with a database**, a plain HTML/CSS/JavaScript app with no build tools, matching the three mockup screens.
+- Files: `index.html` (structure), `style.css` (looks), `app.js` (behavior), `data.js` (test data), `server.js` (tiny Node.js server and API), `database.js` (saving patches).
 - Maps use Leaflet with OpenStreetMap tiles, loaded from the web.
 - Run it with `node server.js`, then open http://localhost:3000. The preview pane uses the `patchwork` entry in `.claude/launch.json`.
-- 12 made-up sample patches near Hampshire, IL (`isSample: true`), labeled "Test data" in the app.
-- Privacy: new patches are rounded to ~200 m on save; the details screen shows a ~250 m circle.
-- Tested in the browser at phone size. Not yet tested on a real phone.
+- **Database:** SQLite, built into Node.js (`node:sqlite`), so there's nothing to install. Everything is in one file, `patchwork.db`, created on start. The app loads patches with `GET /api/patches` and saves with `POST /api/patches`. Saved patches survive a refresh (tested at phone size).
+- **Photos:** the app shrinks each photo to at most 1200 px and re-saves it as a JPEG before upload. That keeps uploads small and removes hidden GPS data. The server checks that it's a JPEG and stores it as `uploads/patch-<id>.jpg`. The database stores only the file name.
+- `patchwork.db` and `uploads/` are in `.gitignore` because they hold real people's data and never go to GitHub. To start over, stop the server and delete both.
+- 12 made-up sample patches near Hampshire, IL (`isSample: true`), labeled "Test data" in the app. They live only in `data.js`, **not** in the database. To remove them, delete `data.js` and its `<script>` line, then start the `patches` list in `app.js` empty.
+- Privacy: locations are rounded to ~200 m in the app **and again on the server** before storing. The details screen shows a ~250 m circle. The server only sends public file types and never the database file.
+- Not yet tested on a real phone.
 
-**Limits right now:** there's no database, so patches someone adds disappear on refresh. The Report button is a placeholder. The app isn't deployed online.
+**Limits right now:** no accounts, so saved patches say "Added by Anonymous." The Report button is a placeholder. The app isn't deployed online.
 
-**Next step:** add a database so patches are saved permanently. After that, deploy so it works on a phone.
+**Next step:** deploy so it works on a phone. Choose a host with a permanent disk (for example Fly.io or Railway volumes) so `patchwork.db` and `uploads/` aren't wiped. `DB_FILE` and `UPLOADS_DIR` can point to that disk.
 
 ## What Patchwork is
 

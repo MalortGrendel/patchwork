@@ -1,0 +1,4 @@
+# Real people's data stays on the server, never on GitHub.
+patchwork.db
+patchwork.db-*
+uploads/

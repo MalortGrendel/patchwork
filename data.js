@@ -2,7 +2,10 @@
 //
 // These 12 lupine patches are made up. They're scattered within about
 // 5 miles of Hampshire, IL so we have something to look at while we build.
-// When we add a real database, this file will be replaced.
+// They are NOT in the database: real patches people add are saved by
+// the server (see database.js). To remove all test data later, delete
+// this file and its <script src="data.js"> line in index.html, and set
+// the patches list in app.js to start empty.
 //
 // Each patch has:
 //   id       a unique name so the app can find it
