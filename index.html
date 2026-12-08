@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<!--
+  index.html — the STRUCTURE of the app (what's on each screen).
+  style.css decides how it looks, and app.js makes it do things.
+
+  The app has three "screens". Only one is visible at a time;
+  app.js hides the others.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- This line makes the page fit phone screens instead of looking zoomed out. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Patchwork · Lupine Map</title>
+  <!-- Leaflet: a free, beginner-friendly library for interactive maps. -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ SCREEN 1: MAP ============ -->
+  <section id="screen-map" class="screen">
+    <div id="map"></div>
+
+    <div class="map-top">
+      <form id="search-form" class="search-bar">
+        <span class="brand">Lupine Map</span>
+        <input id="search-input" type="search" placeholder="Search a place" aria-label="Search a place">
+      </form>
+      <div class="chips">
+        <button type="button" class="chip active" data-filter="all">All</button>
+        <button type="button" class="chip" data-filter="planted"><span class="dot planted"></span>Planted</button>
+        <button type="button" class="chip" data-filter="wild"><span class="dot wild"></span>Found wild</button>
+      </div>
+      <p class="test-banner">TEST DATA: the sample patches on this map are made up.</p>
+    </div>
+
+    <button type="button" id="locate-btn" class="locate-btn" aria-label="Center the map on my location">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>
+      </svg>
+    </button>
+
+    <div class="sheet">
+      <div class="handle"></div>
+      <h2 id="patch-count">0 lupine patches in view</h2>
+      <p>Every patch is a stepping stone for the Karner blue.</p>
+      <button type="button" id="add-btn" class="primary">+ Add a lupine patch</button>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN 2: ADD A PATCH ============ -->
+  <section id="screen-add" class="screen scroll" hidden>
+    <header class="add-header">
+      <button type="button" id="add-close" class="round-btn" aria-label="Close">✕</button>
+      <h1>Add a lupine patch</h1>
+    </header>
+
+    <div class="photo-box" id="photo-box">
+      <img id="photo-preview" alt="Your patch photo" hidden>
+      <div id="photo-empty">
+        <label class="photo-take">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          <strong>Take a photo</strong>
+          <!-- capture="environment" opens the back camera on phones -->
+          <input type="file" id="photo-camera" accept="image/*" capture="environment" hidden>
+        </label>
+        <label class="link">or choose from library
+          <input type="file" id="photo-library" accept="image/*" hidden>
+        </label>
+      </div>
+    </div>
+
+    <h3>Location</h3>
+    <div id="add-map" class="mini-map"></div>
+    <p class="hint" id="location-hint">Using the map's center · drag the pin to adjust</p>
+
+    <h3>What is it?</h3>
+    <div class="type-choice">
+      <button type="button" class="type-btn" data-type="planted"><span class="dot planted"></span>I planted this</button>
+      <button type="button" class="type-btn" data-type="wild"><span class="dot wild"></span>Found wild</button>
+    </div>
+
+    <div class="id-help">
+      <strong>Is it wild lupine?</strong>
+      <p>Wild lupine has 7–11 leaflets and stands 1–2 ft tall. Bigleaf garden lupine has more leaflets, grows taller, and won't feed Karner blue caterpillars.</p>
+    </div>
+
+    <div class="save-area">
+      <p class="hint center">The public map shows an approximate location, not your exact address.</p>
+      <button type="button" id="save-btn" class="primary" disabled>Save to map</button>
+      <p class="hint center" id="save-hint">Choose "I planted this" or "Found wild" to save.</p>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN 3: PATCH DETAILS ============ -->
+  <section id="screen-details" class="screen scroll" hidden>
+    <div class="details-photo">
+      <img id="details-img" alt="Patch photo">
+      <button type="button" id="details-back" class="round-btn" aria-label="Back to map">‹</button>
+    </div>
+    <div class="details-card">
+      <div class="tags">
+        <span id="details-tag" class="tag"></span>
+        <span id="details-sample" class="tag sample" hidden>Test data</span>
+      </div>
+      <h1>Wild lupine patch</h1>
+      <p class="meta" id="details-meta"></p>
+
+      <h3>Approximate location</h3>
+      <div id="details-map" class="mini-map"></div>
+      <p class="hint">Shown as an area to protect the owner's privacy.</p>
+
+      <div class="details-actions">
+        <button type="button" id="share-btn" class="secondary">↥ Share</button>
+        <button type="button" id="report-btn" class="secondary">⚑ Report</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Little pop-up message ("Link copied", etc.) -->
+  <div id="toast" class="toast" hidden></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
