@@ -14,6 +14,20 @@
 
 Build my first thing: a working version of Patchwork, starting with the simplest version that's actually useful. Learning how it works matters as much as finishing it.
 
+## Current status (updated 2026-12-08)
+
+**Built: v1 web app**, a plain HTML/CSS/JavaScript app with no build tools, matching the three mockup screens.
+- Files: `index.html` (structure), `style.css` (looks), `app.js` (behavior), `data.js` (test data), `server.js` (tiny Node.js server).
+- Maps use Leaflet with OpenStreetMap tiles, loaded from the web.
+- Run it with `node server.js`, then open http://localhost:3000. The preview pane uses the `patchwork` entry in `.claude/launch.json`.
+- 12 made-up sample patches near Hampshire, IL (`isSample: true`), labeled "Test data" in the app.
+- Privacy: new patches are rounded to ~200 m on save; the details screen shows a ~250 m circle.
+- Tested in the browser at phone size. Not yet tested on a real phone.
+
+**Limits right now:** there's no database, so patches someone adds disappear on refresh. The Report button is a placeholder. The app isn't deployed online.
+
+**Next step:** add a database so patches are saved permanently. After that, deploy so it works on a phone.
+
 ## What Patchwork is
 
 **Open-sourcing habitat continuity for nature's prettiest bugs.**
