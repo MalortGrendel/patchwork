@@ -14,7 +14,7 @@
 
 Build my first thing: a working version of Patchwork, starting with the simplest version that's actually useful. Learning how it works matters as much as finishing it.
 
-## Current status (updated 2026-12-08)
+## Current status (updated 2026-12-09)
 
 **Built: v1 web app with a database**, a plain HTML/CSS/JavaScript app with no build tools, matching the three mockup screens.
 - Files: `index.html` (structure), `style.css` (looks), `app.js` (behavior), `data.js` (test data), `server.js` (tiny Node.js server and API), `database.js` (saving patches).
@@ -25,11 +25,15 @@ Build my first thing: a working version of Patchwork, starting with the simplest
 - `patchwork.db` and `uploads/` are in `.gitignore` because they hold real people's data and never go to GitHub. To start over, stop the server and delete both.
 - 12 made-up sample patches near Hampshire, IL (`isSample: true`), labeled "Test data" in the app. They live only in `data.js`, **not** in the database. To remove them, delete `data.js` and its `<script>` line, then start the `patches` list in `app.js` empty.
 - Privacy: locations are rounded to ~200 m in the app **and again on the server** before storing. The details screen shows a ~250 m circle. The server only sends public file types and never the database file.
-- Not yet tested on a real phone.
+- **Live online:** https://patchwork-production.up.railway.app, hosted on **Railway** (project "efficient-strength", service `patchwork`). Every push to `main` on GitHub redeploys it automatically.
+  - `package.json` has the start command (`npm start` runs `node server.js`). Railway sets the port (8080).
+  - A Railway **volume** (permanent disk) is mounted at `/data`. The app saves `patchwork.db` and `uploads/` in `RAILWAY_VOLUME_MOUNT_PATH` when Railway sets it, otherwise in the project folder. The server log line "Saving patches and photos in: ..." shows which (should say `/data` online).
+  - Saving + refresh tested on the live site at phone size (2026-12-09). Not yet tested on a real phone.
+  - Railway account is on the free **trial** (30 days or $5). Upgrade to the Hobby plan (~$5/month) before it runs out, or the site stops.
 
-**Limits right now:** no accounts, so saved patches say "Added by Anonymous." The Report button is a placeholder. The app isn't deployed online.
+**Limits right now:** no accounts, so saved patches say "Added by Anonymous." The Report button is a placeholder. No way to delete a patch. No spam protection: anyone with the link can add patches, so share it only with people you trust for now.
 
-**Next step (in progress):** deploy on **Railway** (chosen 2026-12-08, Hobby plan ~$5/month). `package.json` has the start command (`npm start` runs `node server.js`). A Railway **volume** (permanent disk) keeps the data: the app saves `patchwork.db` and `uploads/` in `RAILWAY_VOLUME_MOUNT_PATH` when Railway sets it, otherwise in the project folder. The server log line "Saving patches and photos in: ..." shows which.
+**Next steps:** test on a real phone (real photo + location); upgrade Railway to Hobby before the trial ends; add spam protection and a way to remove patches before sharing widely; remove the test data when ready.
 
 ## What Patchwork is
 
