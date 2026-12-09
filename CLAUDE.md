@@ -29,7 +29,7 @@ Build my first thing: a working version of Patchwork, starting with the simplest
 
 **Limits right now:** no accounts, so saved patches say "Added by Anonymous." The Report button is a placeholder. The app isn't deployed online.
 
-**Next step:** deploy so it works on a phone. Choose a host with a permanent disk (for example Fly.io or Railway volumes) so `patchwork.db` and `uploads/` aren't wiped. `DB_FILE` and `UPLOADS_DIR` can point to that disk.
+**Next step (in progress):** deploy on **Railway** (chosen 2026-12-08, Hobby plan ~$5/month). `package.json` has the start command (`npm start` runs `node server.js`). A Railway **volume** (permanent disk) keeps the data: the app saves `patchwork.db` and `uploads/` in `RAILWAY_VOLUME_MOUNT_PATH` when Railway sets it, otherwise in the project folder. The server log line "Saving patches and photos in: ..." shows which.
 
 ## What Patchwork is
 

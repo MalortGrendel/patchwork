@@ -11,7 +11,10 @@
 const { DatabaseSync } = require("node:sqlite");
 const path = require("path");
 
-const DB_FILE = process.env.DB_FILE || path.join(__dirname, "patchwork.db");
+// Where to keep the data. Online, Railway tells us where its permanent
+// disk (a "volume") is. On your computer, it's just this project folder.
+const DATA_DIR = process.env.RAILWAY_VOLUME_MOUNT_PATH || __dirname;
+const DB_FILE = path.join(DATA_DIR, "patchwork.db");
 const db = new DatabaseSync(DB_FILE);
 
 // Create the "patches" table the first time (does nothing if it exists).
@@ -73,4 +76,4 @@ function getPatch(id) {
   return toPatch(db.prepare("SELECT * FROM patches WHERE id = ?").get(id));
 }
 
-module.exports = { listPatches, addPatch, setPhoto, getPatch };
+module.exports = { DATA_DIR, listPatches, addPatch, setPhoto, getPatch };

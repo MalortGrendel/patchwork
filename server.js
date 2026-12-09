@@ -18,7 +18,7 @@ const database = require("./database");
 
 const PORT = process.env.PORT || 3000;
 const ROOT = __dirname; // this project folder
-const UPLOADS = process.env.UPLOADS_DIR || path.join(ROOT, "uploads"); // where photos are kept
+const UPLOADS = path.join(database.DATA_DIR, "uploads"); // where photos are kept
 fs.mkdirSync(UPLOADS, { recursive: true }); // make the folder if it isn't there yet
 
 const MAX_UPLOAD = 5 * 1024 * 1024; // refuse anything bigger than 5 MB
@@ -55,7 +55,10 @@ http
       sendJson(response, 500, { error: "Something went wrong on the server." });
     }
   })
-  .listen(PORT, () => console.log(`Patchwork is running at http://localhost:${PORT}`));
+  .listen(PORT, () => {
+    console.log(`Patchwork is running at http://localhost:${PORT}`);
+    console.log(`Saving patches and photos in: ${database.DATA_DIR}`);
+  });
 
 
 // Save a new patch sent by the app.
